@@ -6,7 +6,7 @@ API_URL = "http://localhost:8000/api"
 st.set_page_config(page_title="Customer Support AI", layout="wide")
 st.title("Customer Support AI — Agent Dashboard")
 
-tab1, tab2 = st.tabs(["Submit Ticket", "Review Tickets"])
+tab1, tab2, tab3 = st.tabs(["Submit Ticket", "Review Tickets", "Supervisor Metrics"])
 
 with tab1:
     st.subheader("Submit a New Ticket")
@@ -108,3 +108,46 @@ with tab2:
                             st.rerun()
     else:
         st.error("Could not load tickets. Is the backend running?")
+
+with tab3:
+    st.subheader("Supervisor Metrics")
+
+    if st.button("Refresh Metrics"):
+        st.rerun()
+
+    response = requests.get(f"{API_URL}/analytics/overview")
+    if response.status_code == 200:
+        data = response.json()
+
+        col1, col2, col3, col4 = st.columns(4)
+        col1.metric("Total Tickets", data["total"])
+        col2.metric("Open", data["open"])
+        col3.metric("Resolved", data["resolved"])
+        col4.metric("AI Deflection Rate", f"{data['deflection_rate']}%")
+
+        st.markdown("---")
+
+        col_left, col_right = st.columns(2)
+
+        with col_left:
+            st.markdown("### Agent Actions")
+            col_a, col_b, col_c = st.columns(3)
+            col_a.metric("✅ Approved", data["approved"])
+            col_b.metric("✏️ Edited", data["edited"])
+            col_c.metric("❌ Rejected", data["rejected"])
+
+            st.markdown("### Tickets by Intent")
+            for intent, count in data["intent_breakdown"].items():
+                st.progress(count / max(data["intent_breakdown"].values()), text=f"{intent.upper()}: {count}")
+
+        with col_right:
+            st.markdown("### Tickets by Queue")
+            for queue, count in data["queue_breakdown"].items():
+                st.progress(count / max(data["queue_breakdown"].values()), text=f"{queue}: {count}")
+
+            st.markdown("### Tickets by Urgency")
+            for urgency, count in data["urgency_breakdown"].items():
+                label = f"Urgency {urgency}: {count} tickets"
+                st.progress(count / max(data["urgency_breakdown"].values()), text=label)
+    else:
+        st.error("Could not load metrics. Is the backend running?")

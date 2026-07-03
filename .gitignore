@@ -1,34 +1,40 @@
 # Python
 __pycache__/
-*.pyc
-*.pyo
-.venv/
-venv/
+*.py[cod]
 *.egg-info/
 
-# Environment variables (NEVER commit these)
-.env
-.env.local
+# Virtual environments
+venv/
+.venv/
+backend/venv/
 
-# ML model files (too large for Git)
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Databases
+*.db
+*.sqlite
+
+# ML models
 *.pt
 *.pth
 *.bin
 intent_model_final/
 embeddings_cache/
 
-# Database
-*.db
-*.sqlite
-
-# Node / Frontend
+# Frontend
 node_modules/
 frontend/build/
 frontend/dist/
 
-# Docker
+# Logs
 *.log
 
-# OS junk
+# OS
 .DS_Store
 Thumbs.db
+
+# VS Code
+.vscode/
